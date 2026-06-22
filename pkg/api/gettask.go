@@ -9,17 +9,13 @@ import (
 func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.FormValue("id")
 	if id == "" {
-		writeJSON(w, map[string]string{
-			"error": "id is required",
-		})
+		writeError(w, "id is required", http.StatusBadRequest)
 		return
 	}
 
 	task, err := db.GetTask(id)
 	if err != nil {
-		writeJSON(w, map[string]string{
-			"error": err.Error(),
-		})
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 

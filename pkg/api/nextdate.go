@@ -27,6 +27,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	}
 
 	parts := strings.Split(repeat, " ")
+
 	switch parts[0] {
 
 	case "d":
@@ -39,8 +40,12 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 			return "", errors.New("invalid day interval")
 		}
 
-		for !afterNow(date, now) {
+		for {
 			date = date.AddDate(0, 0, interval)
+
+			if afterNow(date, now) {
+				break
+			}
 		}
 
 	case "y":
@@ -48,8 +53,12 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 			return "", errors.New("invalid repeat format")
 		}
 
-		for !afterNow(date, now) {
+		for {
 			date = date.AddDate(1, 0, 0)
+
+			if afterNow(date, now) {
+				break
+			}
 		}
 
 	default:
@@ -58,27 +67,30 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 	return date.Format(dateLayout), nil
 }
+
 func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	nowStr := r.FormValue("now")
 	date := r.FormValue("date")
 	repeat := r.FormValue("repeat")
 
-	var now time.Time
-	var err error
+	var (
+		now time.Time
+		err error
+	)
 
 	if nowStr == "" {
 		now = time.Now()
 	} else {
 		now, err = time.Parse(dateLayout, nowStr)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			writeError(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 	}
 
 	next, err := NextDate(now, date, repeat)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 

@@ -10,16 +10,12 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.FormValue("id")
 
 	if id == "" {
-		writeJSON(w, map[string]string{
-			"error": "id is required",
-		})
+		writeError(w, "id is required", http.StatusBadRequest)
 		return
 	}
 
 	if err := db.DeleteTask(id); err != nil {
-		writeJSON(w, map[string]string{
-			"error": err.Error(),
-		})
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
